@@ -4,7 +4,7 @@
 # Zork games Microsoft released under the MIT licence.
 #
 # Base pinned by tag and digest; bump both together.
-ARG BASE=python:3.12.15-slim-trixie@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
+ARG BASE=python:3.12.15-slim-trixie@sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704
 
 # --- dfrotz and the Zork trilogy --------------------------------------------
 FROM ${BASE} AS fetch
@@ -34,6 +34,13 @@ RUN chmod 755 /games && chmod 444 /games/*
 
 # --- the app ----------------------------------------------------------------
 FROM ${BASE}
+
+# Debian security updates published since the base image was built (openssl,
+# zlib, zstd, apt as of 2026-12-07): the python base lags Debian, so a rebuild
+# alone does not pick them up.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
